@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auditoría Interna de Cobranza</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{
+--primary:#0b1f3a;
+--secondary:#123d6a;
+--accent:#1e5fa3;
+--light:#f4f7fb;
+--success:#28a745;
+--warning:#ffc107;
+--purple:#6f42c1;
+}
+
+:root {
+    --primary: #4f46e5;     /* Azul corporativo */
+    --secondary: #3b82f6;   /* Azul degradado */
+    --accent: #f59e0b;      /* Color acento */
+    --light: #f5f7fa;       /* Fondo claro */
+    --dark: #1f2937;        /* Texto oscuro */
+    --card-bg: #ffffff;      /* Tarjetas blancas */
+    --card-shadow: rgba(0, 0, 0, 0.1);
+}
+
+/* Reset y tipografía */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+body {
+    background: var(--light);
+    padding: 40px;
+    color: var(--dark);
+}
+
+/* Animación de secciones */
+.section {
+    margin-bottom: 80px;
+    animation: fadeIn 1s ease-in-out;
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Títulos de sección */
+.section-title {
+    font-size: 28px;
+    font-weight: 700;
+    border-left: 6px solid var(--accent);
+    padding-left: 15px;
+    margin-bottom: 25px;
+    letter-spacing: 0.5px;
+}
+
+/* Hero principal */
+.hero {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+    padding: 60px;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 30px 60px rgba(0,0,0,0.3);
+    margin-bottom: 60px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.hero:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 40px 80px rgba(0,0,0,0.4);
+}
+.hero h1 {
+    font-size: 3rem;
+    margin-bottom: 16px;
+}
+.hero p {
+    font-size: 1.25rem;
+    opacity: 0.85;
+}
+
+/* Meta info dentro del hero */
+.header-meta-item {
+    display: inline-flex;
+    align-items: center;
+    background-color: rgba(255,255,255,0.15);
+    padding: 10px 18px;
+    margin: 6px;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 500;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+}
+.header-meta-item span:first-child {
+    margin-right: 10px;
+    font-size: 1.2rem;
+}
+.header-meta-item:hover {
+    background-color: rgba(255,255,255,0.3);
+    transform: translateY(-2px);
+}
+
+/* Grid de tarjetas */
+.cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 25px;
+}
+
+/* Tarjetas individuales */
+.card {
+    background: var(--card-bg);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 8px 25px var(--card-shadow);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+}
+
+/* Responsividad */
+@media (max-width: 768px) {
+    .hero h1 { font-size: 2.5rem; }
+    .hero p { font-size: 1.1rem; }
+}
+@media (max-width: 480px) {
+    .hero h1 { font-size: 2rem; }
+    .hero p { font-size: 1rem; }
+    .header-meta-item { display: block; margin: 10px auto; }
+}
+
+.card{background:white;padding:25px;border-radius:18px;box-shadow:0 15px 35px rgba(0,0,0,.08);transition:.3s;}
+.card:hover{transform:translateY(-8px);box-shadow:0 25px 50px rgba(0,0,0,.2);}
+.card-icon{font-size:35px;margin-bottom:10px;}
+.card-title{font-weight:600;margin-bottom:10px;}
+
+.table-container{overflow-x:auto;background:white;padding:25px;border-radius:18px;box-shadow:0 15px 35px rgba(0,0,0,.08);}
+table{width:100%;border-collapse:collapse;}
+th{background:var(--primary);color:white;padding:12px;text-align:center;}
+td{padding:12px;border-bottom:1px solid #ddd;text-align:center;}
+
+.badge{padding:6px 12px;border-radius:20px;color:white;font-size:12px;}
+.badge-blue{background:var(--secondary);}
+.badge-purple{background:var(--purple);}
+.badge-green{background:var(--success);}
+.badge-yellow{background:var(--warning);color:black;}
+
+.progress-container{background:#eee;border-radius:20px;overflow:hidden;height:20px;}
+.progress-bar{height:100%;background:linear-gradient(90deg,var(--secondary),var(--accent));color:white;font-size:12px;display:flex;align-items:center;justify-content:center;transition:width 1.5s ease-in-out;}
+
+.flow-diagram{display:flex;flex-direction:column;align-items:center;}
+.flow-step{background:white;padding:20px;border-radius:15px;width:70%;box-shadow:0 10px 25px rgba(0,0,0,.1);transition:.3s;}
+.flow-step:hover{background:var(--primary);color:white;}
+.flow-arrow{font-size:25px;margin:10px;color:var(--secondary);}
+
+.styled-list{background:white;padding:25px;border-radius:15px;box-shadow:0 10px 25px rgba(0,0,0,.1);}
+.styled-list li{margin-bottom:10px;}
+
+.footer{margin-top:80px;padding:40px;background:var(--primary);color:white;text-align:center;border-radius:18px;}
+
+/* NUEVAS TARJETAS MODERNAS */
+.card-modern{display:flex;flex-direction:column;align-items:center;text-align:center;padding:25px;border-radius:18px;background:white;box-shadow:0 15px 35px rgba(0,0,0,.08);transition:0.4s;}
+.card-modern:hover{transform:translateY(-8px);box-shadow:0 25px 50px rgba(0,0,0,.2);}
+.icon-big{font-size:38px;color:var(--secondary);margin-bottom:10px;}
+
+/* ====== General ====== */
+.section-subtitle{font-size:18px;font-weight:600;color:#475569;margin-top:24px;margin-bottom:16px;}
+
+/* ====== Tabs ====== */
+.tabs{display:flex;gap:8px;border-bottom:2px solid #e2e8f0;margin-bottom:24px;flex-wrap:wrap;}
+.tab{padding:12px 24px;background:transparent;border:none;border-bottom:3px solid transparent;cursor:pointer;font-size:14px;font-weight:600;color:#64748b;transition:all 0.2s;}
+.tab:hover{color:#1e40af;}
+.tab.active{color:#1e40af;border-bottom-color:#1e40af;}
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+
+/* ====== RACI Table ====== */
+table{width:100%;border-collapse:collapse;background:white;}
+th{background:#1e40af;color:white;padding:12px;text-align:left;font-weight:600;font-size:14px;}
+td{padding:12px;border-bottom:1px solid #e2e8f0;font-size:14px;}
+tr:hover{background:#f8fafc;}
+.raci-A{background:#dbeafe;color:#1e40af;font-weight:600;}
+.raci-R{background:#dcfce7;color:#065f46;font-weight:600;}
+.raci-C{background:#fef3c7;color:#92400e;font-weight:600;}
+.raci-I{background:#e9d5ff;color:#7c3aed;font-weight:600;}
+
+/* ====== SIPOC ====== */
+.sipoc-table{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;background:#e2e8f0;border-radius:8px;overflow:hidden;margin:24px 0;}
+.sipoc-cell{background:white;padding:16px;font-size:14px;}
+.sipoc-header{background:#1e40af;color:white;font-weight:600;text-align:center;}
+
+/* ====== Checklists ====== */
+.checklist{list-style:none;margin:16px 0;}
+.checklist-item{display:flex;align-items:flex-start;gap:12px;padding:12px;margin-bottom:8px;background:#f8fafc;border-radius:8px;border-left:3px solid #cbd5e1;}
+.checklist-item input[type="checkbox"]{margin-top:4px;width:18px;height:18px;cursor:pointer;}
+.checklist-item.checked{border-left-color:#22c55e;opacity:0.7;}
+.checklist-item.checked label{text-decoration:line-through;}
+
+/* ====== KPI Cards ====== */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;margin:24px 0;}
+.kpi-card{background:white;border:2px solid #e2e8f0;border-radius:12px;padding:20px;text-align:center;}
+.kpi-value{font-size:36px;font-weight:700;color:#1e40af;margin:12px 0;}
+.kpi-label{font-size:14px;color:#64748b;margin-bottom:12px;}
+.badge-blue{background:#dbeafe;color:#1e40af;}
+.badge-purple{background:#e9d5ff;color:#7c3aed;}
+.badge-green{background:#d1fae5;color:#065f46;}
+.badge-yellow{background:#fef3c7;color:#92400e;}
+.badge-red{background:#fee2e2;color:#991b1b;}
+
+/* ====== Chart Container ====== */
+.chart-container{position:relative;height:300px;margin:24px 0;}
+
+@media (max-width:768px){.sipoc-table{grid-template-columns:1fr;}}
+/* Colores por sección */
+.icon-blue { color: #1e40af; }    /* azul */
+.icon-green { color: #22c55e; }   /* verde */
+.icon-purple { color: #7c3aed; }  /* morado */
+.icon-yellow { color: #facc15; }  /* amarillo */
+.icon-red { color: #ef4444; }     /* rojo */
+
+/* Animación de rebote */
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.icon-animate {
+  animation: bounce 1.5s infinite;
+  transition: transform 0.3s;
+}
+
+/* Efecto hover */
+.card-modern:hover .icon-big {
+  transform: scale(1.2) rotate(10deg);
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="hero">
+<h1>Auditoría Interna de Cobranza</h1>
+<p>Evaluación Estratégica • Control Interno • Optimización Financiera</p>
+<div class="header-meta-item"><span>📅</span><span><strong>Fecha:</strong> 13 de Febrero de 2026</span></div>
+<div class="header-meta-item"><span>👥</span><span><strong>Preparado por:</strong> Consultoría</span></div>
+</div>
+
+<!-- RESUMEN EJECUTIVO -->
+<div class="section">
+<h2 class="section-title">Resumen Ejecutivo</h2>
+<div class="cards-grid" id="resumenContainer"></div>
+</div>
+
+<!-- ALCANCE DEL PROYECTO -->
+<div class="section">
+<h2 class="section-title">Alcance del Proyecto</h2>
+<div class="cards-grid" id="alcanceContainer"></div>
+</div>
+
+<!-- ESTRATEGIAS PRINCIPALES -->
+<div class="section">
+<h2 class="section-title">Estrategias Principales</h2>
+<div class="cards-grid" id="estrategiasContainer"></div>
+</div>
+
+<!-- Cronograma Propuesto -->
+<div class="section">
+  <h2 class="section-title">Cronograma Propuesto</h2>
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Fase</th>
+          <th>Actividad</th>
+          <th>Duración</th>
+          <th>Avance</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="badge badge-blue">Planeación</span></td>
+          <td>Definición de alcance y solicitud de información</td>
+          <td>Fase 1</td>
+          <td><div class="progress-container"><div class="progress-bar" style="width:25%">25%</div></div></td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-purple">Levantamiento</span></td>
+          <td>Entrevistas y recopilación documental</td>
+          <td>Fase 2</td>
+          <td><div class="progress-container"><div class="progress-bar" style="width:25%">25%</div></div></td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-green">Ejecución</span></td>
+          <td>Pruebas y análisis de cartera</td>
+          <td>Fase 3</td>
+          <td><div class="progress-container"><div class="progress-bar" style="width:50%">50%</div></div></td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-yellow">Informe</span></td>
+          <td>Presentación de resultados</td>
+          <td>Fase 4</td>
+          <td><div class="progress-container"><div class="progress-bar" style="width:10%">10%</div></div></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Flujo Integral del Sistema -->
+<div class="section">
+  <h2 class="section-title">Flujo Integral del Sistema</h2>
+  <div class="flow-diagram">
+    <div class="flow-step">Venta y Facturación</div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-step">Autorización de Crédito</div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-step">Seguimiento Preventivo</div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-step">Recepción de Pago</div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-step">Conciliación Bancaria</div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-step">Cierre y Reporte KPI</div>
+  </div>
+</div>
+
+<!-- Componentes del Control Interno -->
+<div class="section">
+<h2 class="section-title">Componentes del Control Interno</h2>
+<div class="cards-grid">
+
+<div class="card">
+<div class="card-icon">🏢</div>
+<div class="card-title">Ambiente de Control</div>
+Políticas claras y responsabilidades definidas.
+</div>
+
+<div class="card">
+<div class="card-icon">⚠</div>
+<div class="card-title">Evaluación de Riesgos</div>
+Identificación de clientes de alto riesgo.
+</div>
+
+<div class="card">
+<div class="card-icon">✔</div>
+<div class="card-title">Actividades de Control</div>
+Segregación de funciones y autorizaciones.
+</div>
+
+<div class="card">
+<div class="card-icon">📊</div>
+<div class="card-title">Información y Comunicación</div>
+Reportes periódicos y KPIs.
+</div>
+
+<div class="card">
+<div class="card-icon">🔎</div>
+<div class="card-title">Supervisión</div>
+Monitoreo continuo y auditorías recurrentes.
+</div>
+
+</div>
+</div>
+
+<!-- Actividades Inmediatas -->
+<div class="section">
+<h2 class="section-title">Actividades Inmediatas</h2>
+<ul class="styled-list">
+<li>Actualizar políticas de crédito.</li>
+<li>Implementar análisis mensual de antigüedad.</li>
+<li>Automatizar conciliaciones bancarias.</li>
+<li>Establecer comité de seguimiento de cartera.</li>
+<li>Confirmación de saldos con clientes estratégicos.</li>
+</ul>
+</div>
+
+<!-- Matriz RACI -->
+<div class="section">
+    <h2 class="section-title">Matriz RACI</h2>
+    <p style="margin-bottom: 16px; font-size: 14px;">
+        <strong>A</strong>=Aprueba | 
+        <strong>R</strong>=Responsable | 
+        <strong>C</strong>=Consultado | 
+        <strong>I</strong>=Informado
+    </p>
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Actividad / Proceso</th>
+                    <th>Dirección</th>
+                    <th>Administración</th>
+                    <th>Coordinaciones</th>
+                    <th>Mantenimiento</th>
+                    <th>TI</th>
+                    <th>Consultor</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Diagnóstico Inicial</td>
+                    <td class="raci-A">A</td>
+                    <td class="raci-R">R</td>
+                    <td class="raci-C">C</td>
+                    <td class="raci-C">C</td>
+                    <td class="raci-C">C</td>
+                    <td class="raci-R">R</td>
+                </tr>
+                <tr>
+                    <td>Diseño de Procedimientos</td>
+                    <td class="raci-A">A</td>
+                    <td class="raci-R">R</td>
+                    <td class="raci-C">C</td>
+                    <td class="raci-C">C</td>
+                    <td class="raci-C">C</td>
+                    <td class="raci-R">R</td>
+                </tr>
+                <tr>
+                    <td>Implementación del Sistema</td>
+                    <td class="raci-C">C</td>
+                    <td class="raci-A">A/R</td>
+                    <td class="raci-C">C</td>
+                    <td class="raci-C">C</td>
+                    <td class="raci-R">R</td>
+                    <td class="raci-R">R</td>
+                </tr>
+                <tr>
+                    <td>Control Documental</td>
+                    <td class="raci-A">A</td>
+                    <td class="raci-R">R</td>
+                    <td class="raci-R">R</td>
+                    <td class="raci-I">I</td>
+                    <td class="raci-C">C</td>
+                    <td class="raci-C">C</td>
+                </tr>
+                <tr>
+                    <td>Mantenimiento Preventivo</td>
+                    <td class="raci-C">C</td>
+                    <td class="raci-C">C</td>
+                    <td class="raci-C">C</td>
+                    <td class="raci-A">A/R</td>
+                    <td class="raci-I">I</td>
+                    <td class="raci-C">C</td>
+                </tr>
+                <tr>
+                    <td>Capacitación del Personal</td>
+                    <td class="raci-A">A</td>
+                    <td class="raci-R">R</td>
+                    <td class="raci-R">R</td>
+                    <td class="raci-C">C</td>
+                    <td class="raci-C">C</td>
+                    <td class="raci-R">R</td>
+                </tr>
+                <tr>
+                    <td>Mejora Continua</td>
+                    <td class="raci-A">A</td>
+                    <td class="raci-R">R</td>
+                    <td class="raci-C">C</td>
+                    <td class="raci-C">C</td>
+                    <td class="raci-C">C</td>
+                    <td class="raci-R">R</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- NUEVA SECCIÓN KPI -->
+<div class="section">
+  <h2 class="section-title">Indicadores Clave de Rendimiento (KPI)</h2>
+  <div class="chart-container">
+    <canvas id="kpiChart"></canvas>
+  </div>
+</div>
+
+<!-- NUEVA SECCIÓN CHECKLIST -->
+<div class="section">
+  <h2 class="section-title">Checklist de Auditoría</h2>
+  <ul class="checklist">
+    <li class="checklist-item"><input type="checkbox" onclick="toggleCheck(this)"><label>Revisar políticas de crédito</label></li>
+    <li class="checklist-item"><input type="checkbox" onclick="toggleCheck(this)"><label>Validar conciliaciones bancarias</label></li>
+    <li class="checklist-item"><input type="checkbox" onclick="toggleCheck(this)"><label>Verificar segmentación de clientes de alto riesgo</label></li>
+  </ul>
+</div>
+
+<div class="footer">
+Conclusión Estratégica: Una auditoría interna de cobranza fortalece la liquidez,
+reduce riesgos y mejora la estabilidad financiera.
+</div>
+
+<script>
+// RESUMEN EJECUTIVO
+const resumen = [
+  {
+    icon:"bi-file-earmark-text", 
+    titulo:"Resumen Ejecutivo", 
+    texto:"La auditoría interna del área de cobranza tiene como finalidad evaluar la eficiencia, transparencia y solidez del proceso de recuperación de cartera, asegurando la confiabilidad de registros contables y conciliaciones bancarias. Permite fortalecer el control interno, reducir riesgos y optimizar el flujo de efectivo.",
+    colorClass: "icon-blue"
+  }
+];
+resumen.forEach(r=>{
+  document.getElementById("resumenContainer").innerHTML+=`
+    <div class="card-modern">
+      <i class="bi ${r.icon} icon-big icon-animate ${r.colorClass}"></i>
+      <h6 class="fw-bold mt-2">${r.titulo}</h6>
+      <p>${r.texto}</p>
+    </div>`;
+});
+
+// ALCANCE
+const alcance=[
+  {icon:"bi-receipt",titulo:"Proceso Operativo",texto:"Desde factura hasta recuperación de efectivo, incluyendo políticas de crédito.", colorClass:"icon-green"},
+  {icon:"bi-bank",titulo:"Revisión Financiera",texto:"Conciliaciones bancarias, validación de depósitos y análisis de antigüedad.", colorClass:"icon-purple"},
+  {icon:"bi-shield-check",titulo:"Control Interno",texto:"Segregación de funciones, accesos y monitoreo.", colorClass:"icon-yellow"},
+  {icon:"bi-graph-up-arrow",titulo:"Indicadores Clave",texto:"DSO, rotación de cartera e índice de morosidad.", colorClass:"icon-red"}
+];
+alcance.forEach(a=>{
+  document.getElementById("alcanceContainer").innerHTML+=`
+    <div class="card-modern">
+      <i class="bi ${a.icon} icon-big icon-animate ${a.colorClass}"></i>
+      <h6 class="fw-bold mt-2">${a.titulo}</h6>
+      <p>${a.texto}</p>
+    </div>`;
+});
+
+// ESTRATEGIAS
+const estrategias=[
+  {icon:"bi-search",titulo:"Enfoque basado en riesgos",texto:"Priorización de áreas críticas con mayor impacto financiero.", colorClass:"icon-blue"},
+  {icon:"bi-diagram-3",titulo:"Cruce de información",texto:"Validación contable vs bancaria y análisis documental profundo.", colorClass:"icon-green"},
+  {icon:"bi-bar-chart",titulo:"Uso estratégico de KPIs",texto:"Medición objetiva del desempeño financiero.", colorClass:"icon-purple"},
+  {icon:"bi-shield-lock",titulo:"Prevención de fraude",texto:"Revisión de puntos críticos como ajustes y notas de crédito.", colorClass:"icon-yellow"},
+  {icon:"bi-lightbulb",titulo:"Optimización de procesos",texto:"Rediseño de procesos para eficiencia y reducción de tiempos.", colorClass:"icon-red"}
+];
+estrategias.forEach(e=>{
+  document.getElementById("estrategiasContainer").innerHTML+=`
+    <div class="card-modern">
+      <i class="bi ${e.icon} icon-big icon-animate ${e.colorClass}"></i>
+      <h6 class="fw-bold mt-2">${e.titulo}</h6>
+      <p>${e.texto}</p>
+    </div>`;
+});
+
+
+// Tab functionality
+function showTab(tabId, event) {
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    event.currentTarget.classList.add('active');
+}
+
+// Checklist toggle
+function toggleCheck(checkbox) {
+    const item = checkbox.closest('.checklist-item');
+    if (checkbox.checked) item.classList.add('checked');
+    else item.classList.remove('checked');
+}
+
+
+
+// KPI Chart alineado con cronograma
+// Función para asignar color según el valor
+function colorPorAvance(valor) {
+    if (valor >= 75) return 'rgba(34,197,94,1)';    // Verde: OK
+    if (valor >= 25) return 'rgba(250,204,21,1)';   // Amarillo: en progreso
+    return 'rgba(239,68,68,1)';                     // Rojo: retrasado
+}
+
+const kpiCtx = document.getElementById('kpiChart').getContext('2d');
+
+new Chart(kpiCtx, {
+    type: 'line',
+    data: {
+        labels: ['Planeación', 'Levantamiento', 'Ejecución', 'Informe'],
+        datasets: [
+            {
+                label: 'Auditor',
+                data: [25, 25, 50, 10],
+                borderColor: 'rgba(30,64,175,1)',
+                backgroundColor: 'rgba(30,64,175,0.1)',
+                tension: 0.4,
+                fill: true,
+                pointStyle: 'circle',
+                pointRadius: 8,
+                pointHoverRadius: 10,
+                pointBackgroundColor: [25,50,50,50].map(colorPorAvance)
+            },
+            {
+                label: 'Personal de cobranza',
+                data: [, , 50, 50],
+                borderColor: 'rgba(34,197,94,1)',
+                backgroundColor: 'rgba(34,197,94,0.1)',
+                tension: 0.4,
+                fill: true,
+                pointStyle: 'rect',
+                pointRadius: 8,
+                pointHoverRadius: 10,
+                pointBackgroundColor: [0,10,50,50].map(colorPorAvance)
+            },
+            {
+                label: 'Supervision',
+                data: [0, 0, 20, 50],
+                borderColor: 'rgba(124,58,237,1)',
+                backgroundColor: 'rgba(124,58,237,0.1)',
+                tension: 0.4,
+                fill: true,
+                pointStyle: 'triangle',
+                pointRadius: 8,
+                pointHoverRadius: 10,
+                pointBackgroundColor: [0,0,20,50].map(colorPorAvance)
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            title: {
+                display: true,
+                text: 'Progreso de KPIs según Cronograma Propuesto',
+                font: { size: 16, weight: 'bold' }
+            },
+            legend: { position: 'bottom' },
+            tooltip: {
+                callbacks: {
+                    label: function(context) {
+                        return `${context.dataset.label}: ${context.raw}%`;
+                    }
+                }
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                max: 100,
+                ticks: { callback: value => value + '%' }
+            },
+            x: {
+                title: { display: true, text: 'Fases del Proyecto' }
+            }
+        },
+        animation: { duration: 1200, easing: 'easeOutQuart' }
+    }
+});
+
+
+</script>
+
+</body>
+</html>
